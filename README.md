@@ -2,14 +2,14 @@
 
 An LLM-assisted triage pipeline for static analysis findings. Static tools
 like Semgrep and Bandit produce a lot of noise, and developers stop trusting
-tools that cry wolf. VulnScout runs the scanners, then has Claude reason
-about each finding the way a human reviewer would: trace the source, trace
-the sink, check for sanitization, and decide.
+tools that cry wolf. VulnScout takes the saved output of those scanners and
+has Claude reason about each finding the way a human reviewer would: trace
+the source, trace the sink, check for sanitization, and decide.
 
 ## Pipeline
 
 1. Scan two vulnerable apps (DVWA in PHP, a vulnerable Flask app in Python)
-   with Semgrep and Bandit
+   with Semgrep and Bandit, run by hand, with the JSON saved in `results/`
 2. Normalize both tools' output into one schema, attaching 15 lines of
    surrounding code to each finding
 3. Hand-triage a sample of findings as ground truth before trusting any AI
@@ -22,7 +22,7 @@ the sink, check for sanitization, and decide.
 
 - 49 raw findings across both apps (2 from DVWA, 47 from Semgrep + Bandit
   on the Flask app)
-- 29 true positive, 20 false positive after AI triage
+- 27 true positive, 22 false positive after AI triage
 - 5/5 agreement between the model and my own hand-labeled ground truth
 - Cost: ~123k input / ~20k output tokens for the full 49-finding run
 
@@ -54,6 +54,8 @@ as instructions.
 - Ground truth sample was only 5 findings; a larger labeled set is needed
   before treating the false-positive reduction as a reliable benchmark
 - Only tested against 2 apps
+- The scanned apps are not in this repo and their versions were not recorded,
+  so a fresh clone cannot repeat the scans
 - Bandit only supports Python, so coverage differs by language
 - One prompt injection attempt tested; more subtle injections might behave
   differently
